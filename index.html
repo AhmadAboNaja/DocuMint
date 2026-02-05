@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMint - Professional Document Processor</title>
+    <meta name="description" content="Intelligent PDF and Word document editor with English and Arabic support.">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-slate-50">
+    <!-- Background Decorations -->
+    <div class="bg-decor bg-decor-1"></div>
+    <div class="bg-decor bg-decor-2"></div>
+
+    <div id="app" class="flex h-screen overflow-hidden relative">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-gray-100 flex flex-col transition-all duration-300 z-20">
+            <div class="p-8">
+                <div class="flex items-center gap-3 mb-10">
+                    <div
+                        class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">DocuMint</h1>
+                        <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Premium Editor</p>
+                    </div>
+                </div>
+
+                <nav class="space-y-1">
+                    <button
+                        class="nav-item active w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors"
+                        data-tab="upload">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Upload Document</span>
+                    </button>
+                    <button
+                        class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors"
+                        data-tab="editor">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <span>Editor</span>
+                    </button>
+                    <button
+                        class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors"
+                        data-tab="history">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span>History</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-gray-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <button id="lang-toggle"
+                        class="flex-1 px-3 py-2 text-xs font-semibold border border-gray-200 rounded-md hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="languages" class="w-3 h-3"></i>
+                        <span>English / العربية</span>
+                    </button>
+                </div>
+                <div id="sync-status" class="flex items-center gap-2 text-xs text-gray-500">
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                    Connected to Google Sheets
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 relative overflow-y-auto bg-gray-50 flex flex-col">
+            <!-- Header -->
+            <header
+                class="h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
+                <h2 id="current-document-name" class="text-sm font-semibold text-gray-700 truncate max-w-md">No document
+                    selected</h2>
+                <div class="flex items-center gap-3">
+                    <button id="save-button" class="btn btn-primary hidden">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Save to Sheet</span>
+                    </button>
+                    <button id="export-button" class="btn btn-secondary hidden">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export PDF</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Screens -->
+            <div id="screens" class="flex-1 p-8">
+                <!-- Upload Screen -->
+                <section id="screen-upload" class="screen flex flex-col items-center justify-center min-h-[70vh]">
+                    <div class="text-center mb-10 max-w-lg">
+                        <h2 class="text-3xl font-extrabold text-slate-900 mb-4">Transform your documents</h2>
+                        <p class="text-slate-500 leading-relaxed">Experience intelligent document editing. Upload your
+                            PDF or Word files and watch as we organize them for you.</p>
+                    </div>
+
+                    <div id="drop-zone"
+                        class="w-full max-w-2xl border-2 border-dashed border-slate-200 rounded-[2rem] p-16 flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm hover:border-indigo-400 transition-all cursor-pointer group shadow-premium">
+                        <div
+                            class="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                            <i data-lucide="upload-cloud" class="w-10 h-10 text-indigo-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Drop your file here</h3>
+                        <p class="text-slate-400 text-center mb-8">PDF and Word documents are supported.<br><span
+                                class="text-indigo-500 font-medium">Supports English & Arabic</span></p>
+                        <input type="file" id="file-input" class="hidden" accept=".pdf,.docx">
+                        <button class="btn btn-primary px-8 py-3 text-base shadow-xl"
+                            onclick="document.getElementById('file-input').click()">
+                            Browse Files
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Editor Screen -->
+                <section id="screen-editor" class="screen hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div id="editor-container"
+                            class="bg-white rounded-xl shadow-sm border border-gray-200 min-h-[70vh] p-10">
+                            <!-- Parsing loader -->
+                            <div id="parser-loader"
+                                class="hidden flex flex-col items-center justify-center h-full py-20">
+                                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4">
+                                </div>
+                                <p class="text-gray-500 font-medium">Analyzing document structure...</p>
+                            </div>
+                            <!-- Editor Content will be injected here -->
+                            <div id="document-content" class="document-content rtl-support">
+                                <div class="empty-state text-center py-24 flex flex-col items-center">
+                                    <div
+                                        class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                                        <i data-lucide="file-text" class="w-10 h-10 text-slate-300"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-slate-800 mb-2">No document active</h3>
+                                    <p class="text-slate-400 max-w-xs mx-auto">Upload a document from the home screen to
+                                        start editing its sections.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Screen -->
+                <section id="screen-history" class="screen hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-gray-900">Recent Documents</h3>
+                            <button id="refresh-history" class="btn btn-ghost">
+                                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="history-list" class="grid gap-4">
+                            <!-- History items will be injected here -->
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 text-center text-gray-500">
+                                No recently processed documents found in Google Sheets.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification system -->
+    <div id="toast-container" class="fixed bottom-8 right-8 z-50 flex flex-col gap-2"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
